@@ -25,6 +25,14 @@ EOT
       custom_redirect_domain = optional(string)
     }))
   }))
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.ses_configuration_sets : (
+        v.tracking_options == null || (v.tracking_options.custom_redirect_domain == null || (!can(regex("\\.$", v.tracking_options.custom_redirect_domain))))
+      )
+    ])
+    error_message = "cannot end with a period"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
